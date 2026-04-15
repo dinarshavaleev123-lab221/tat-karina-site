@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Виды тату</h1>
+    <p>Мы предлагаем разные стили татуировок. Выберите направление и свяжитесь с нами для консультации.</p>
+
+    <div class="styles-grid">
+      {% for title, description in styles %}
+        <article class="style-card">
+          <h2>{{ title }}</h2>
+          <p>{{ description }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

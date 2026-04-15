@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Пользователи сайта</h1>
+    <p>Управляйте зарегистрированными аккаунтами и баллами.</p>
+
+    {% if users %}
+      <div class="admin-users-grid">
+        {% for user in users %}
+          <article class="user-card">
+            <h2>{{ user[1] }}</h2>
+            <p><strong>Email:</strong> {{ user[2] }}</p>
+            <p><strong>Баллы:</strong> {{ user[3] }}</p>
+            <p><strong>Дата регистрации:</strong> {{ user[4] }}</p>
+            <form class="admin-user-form" method="post" action="/admin/users">
+              <input type="hidden" name="user_id" value="{{ user[0] }}">
+              <label for="points_{{ user[0] }}">Баллы</label>
+              <input id="points_{{ user[0] }}" name="points" type="text" value="{{ user[3] }}">
+              <button class="button" type="submit" name="action" value="update_points">Сохранить</button>
+              <button class="button button-secondary" type="submit" name="action" value="delete_user">Удалить</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Нет зарегистрированных пользователей.</p>
+    {% endif %}
+  </section>
+{% endblock %}

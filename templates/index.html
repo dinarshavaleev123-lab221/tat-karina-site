@@ -1,0 +1,88 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="eyebrow">{{ hero_eyebrow }}</span>
+      <h1>{{ hero_title }}</h1>
+      <p>{{ hero_subtitle }}</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="/promotions">{{ hero_primary_label }}</a>
+        <a class="button button-secondary" href="/register">{{ hero_secondary_label }}</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-glow"></div>
+      <div class="hero-card-block">
+        <div class="hero-card-item">Акция</div>
+        <div class="hero-card-item">Тату стиль</div>
+        <div class="hero-card-item">Баллы</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info-section">
+    <div class="section-head">
+      <span class="eyebrow">О сайте</span>
+      <h2>{{ about_heading }}</h2>
+    </div>
+    <div class="info-grid">
+      <article class="info-card">
+        <h3>Тёмный стиль</h3>
+        <p>{{ about_description }}</p>
+      </article>
+      <article class="info-card">
+        <h3>Удобная навигация</h3>
+        <p>Быстрый доступ к акциям, профилю, проверке баллов и контактам.</p>
+      </article>
+      <article class="info-card">
+        <h3>Админка на русском</h3>
+        <p>Управление контентом и пользователями прямо из браузера.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cards-section">
+    <div class="section-head left">
+      <span class="eyebrow">Акции и предложения</span>
+      <h2>Последние акции в базе</h2>
+    </div>
+    {% if promotions %}
+      <div class="promotions-grid">
+        {% for promo in promotions[:3] %}
+          <article class="promo-card dark-card">
+            <div class="promo-banner">ID {{ promo[0] }}</div>
+            <h3>{{ promo[1] }}</h3>
+            <p>{{ promo[2] }}</p>
+            {% if promo[3] and is_image_url(promo[3]) %}
+              <img src="{{ promo[3] }}" alt="{{ promo[1] }}">
+            {% elif promo[3] %}
+              <div class="promo-placeholder">Тут изображение из Telegram</div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+      <a class="button button-ghost" href="/promotions">Все акции</a>
+    {% else %}
+      <div class="promo-empty">
+        <p>Здесь появятся ваши текущие акции сразу после добавления через админку.</p>
+        <a class="button button-primary" href="/admin/login">Войти в админку</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="stats-section">
+    <div class="stat-card">
+      <span class="stat-value">15</span>
+      <span class="stat-label">Активных акций</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">100+</span>
+      <span class="stat-label">Пользователей</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">24/7</span>
+      <span class="stat-label">Поддержка</span>
+    </div>
+  </section>
+{% endblock %}

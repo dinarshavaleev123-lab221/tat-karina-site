@@ -1,0 +1,65 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Управление акциями</h1>
+    <p>Добавляйте новые акции или удаляйте устаревшие.</p>
+
+    <form class="form-card" method="post" action="/admin/promotions" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="add_promo">
+      <label for="title">Название акции</label>
+      <input id="title" name="title" type="text" placeholder="Скидка 20%" required>
+
+      <label for="description">Описание акции</label>
+      <textarea id="description" name="description" placeholder="Описание акции" required></textarea>
+
+      <label for="image_file">Загрузить фото</label>
+      <input id="image_file" name="image_file" type="file" accept="image/*">
+
+      <span class="input-note">Или вставьте ссылку на изображение ниже:</span>
+      <label for="image_url">Ссылка на изображение (необязательно)</label>
+      <input id="image_url" name="image_url" type="text" placeholder="https://...">
+
+      <button class="button" type="submit">Добавить акцию</button>
+    </form>
+
+    {% if promotions %}
+      <div class="promotions-grid">
+        {% for promo in promotions %}
+          <article class="promo-card admin-promo-card">
+            <form method="post" action="/admin/promotions" class="promo-action-form">
+              <input type="hidden" name="promo_id" value="{{ promo[0] }}">
+
+              <div class="promo-head">
+                <h2>Акция {{ promo[0] }}</h2>
+                <button class="button button-secondary" type="submit" name="action" value="update_promo">Сохранить</button>
+              </div>
+
+              <label for="title_{{ promo[0] }}">Название</label>
+              <input id="title_{{ promo[0] }}" name="title" type="text" value="{{ promo[1] }}" required>
+
+              <label for="description_{{ promo[0] }}">Описание</label>
+              <textarea id="description_{{ promo[0] }}" name="description" required>{{ promo[2] }}</textarea>
+
+              <label for="image_url_{{ promo[0] }}">Ссылка на изображение</label>
+              <input id="image_url_{{ promo[0] }}" name="image_url" type="text" value="{{ promo[3] }}" placeholder="https://...">
+
+              <label for="image_file_{{ promo[0] }}">Загрузить новое фото</label>
+              <input id="image_file_{{ promo[0] }}" name="image_file" type="file" accept="image/*">
+
+              {% if promo[3] and is_image_url(promo[3]) %}
+                <img src="{{ promo[3] }}" alt="{{ promo[1] }}">
+              {% elif promo[3] %}
+                <div class="promo-placeholder">Фото доступно через Telegram</div>
+              {% endif %}
+
+              <button class="button button-danger" type="submit" name="action" value="delete_promo">Удалить акцию</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Пока нет активных акций.</p>
+    {% endif %}
+  </section>
+{% endblock %}

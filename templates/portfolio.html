@@ -1,0 +1,126 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>💎 Моё портфолио</h1>
+    <p>Галерея моих лучших работ, разделённая по стилям татуировок.</p>
+
+    {% if portfolio_data %}
+      <div class="portfolio-tabs">
+        {% for category_name, items in portfolio_data.items() %}
+          <div class="portfolio-category">
+            <h2>{{ category_name }}</h2>
+            
+            {% if items %}
+              <div class="portfolio-grid">
+                {% for item in items %}
+                  <article class="portfolio-card">
+                    {% if item[2] and is_image_url(item[2]) %}
+                      <img src="{{ item[2] }}" alt="{{ item[3] or 'Работа' }}" class="portfolio-image">
+                    {% endif %}
+                    {% if item[3] %}
+                      <h3>{{ item[3] }}</h3>
+                    {% endif %}
+                    {% if item[4] %}
+                      <p>{{ item[4] }}</p>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="empty-message">В этой категории пока нет работ.</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Портфолио пока пусто. Загрузите фото в админке.</p>
+    {% endif %}
+  </section>
+
+  <style>
+    .portfolio-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      margin-top: 2rem;
+    }
+
+    .portfolio-category {
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .portfolio-category h2 {
+      font-size: 1.5rem;
+      color: #00d4ff;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .portfolio-card {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .portfolio-card:hover {
+      border-color: #00d4ff;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+      transform: translateY(-5px);
+    }
+
+    .portfolio-image {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portfolio-card h3 {
+      padding: 1rem;
+      font-size: 1rem;
+      color: #fff;
+      margin: 0;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .portfolio-card p {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      color: #ccc;
+      margin: 0;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .empty-message {
+      color: #aaa;
+      font-style: italic;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .portfolio-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .portfolio-image {
+        height: 250px;
+      }
+    }
+  </style>
+{% endblock %}
+

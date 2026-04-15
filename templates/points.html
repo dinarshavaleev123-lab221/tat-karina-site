@@ -1,0 +1,20 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Мои баллы</h1>
+    <p>Введите свой Telegram user_id, чтобы узнать баланс.</p>
+
+    <form class="form-card" method="post" action="/points">
+      <label for="user_id">Telegram user_id</label>
+      <input id="user_id" name="user_id" type="text" value="{{ user_id }}" placeholder="123456789" required>
+      <button class="button" type="submit">Проверить</button>
+    </form>
+
+    {% if error %}
+      <p class="text-error">{{ error }}</p>
+    {% elif points is not none %}
+      <p class="text-success">У пользователя {{ user_id }} — {{ points }} баллов.</p>
+    {% endif %}
+  </section>
+{% endblock %}

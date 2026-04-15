@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Мой профиль</h1>
+    <p>Добро пожаловать, {{ user.username }}!</p>
+
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h2>Баллы</h2>
+        <p class="big-value">{{ user.points }}</p>
+      </div>
+      <div class="profile-card">
+        <h2>Email</h2>
+        <p>{{ user.email }}</p>
+      </div>
+      <div class="profile-card">
+        <h2>Дата регистрации</h2>
+        <p>{{ user.created_at }}</p>
+      </div>
+    </div>
+  </section>
+{% endblock %}

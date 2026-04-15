@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ site_brand }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="/">{{ site_brand }}</a>
+          <nav class="site-nav">
+            <a href="/">Главная</a>
+            <a href="/portfolio">💎 Моё портфолио</a>
+            <a href="/promotions">Акции</a>
+            <a href="/tattoo-styles">Виды тату</a>
+            <a href="/points">Мои баллы</a>
+            <a href="/contact">Контакты</a>
+            {% if session.site_user_id %}
+              <a href="{{ url_for('profile') }}">Мой аккаунт</a>
+              <a href="{{ url_for('logout') }}">Выход</a>
+            {% else %}
+              <a href="{{ url_for('register') }}">Регистрация</a>
+              <a href="{{ url_for('login') }}">Вход</a>
+            {% endif %}
+            {% if session.is_admin %}
+              <a href="{{ url_for('admin_panel') }}">Админка</a>
+            {% else %}
+              <a href="{{ url_for('admin_login') }}">Админ</a>
+            {% endif %}
+          </nav>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="container">
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              <div class="flash-messages">
+                {% for message in messages %}
+                  <div class="flash">{{ message }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <p>{{ footer_text }}</p>
+          <div class="footer-links">
+            <a href="/">Главная</a>
+            <a href="/contact">Контакты</a>
+            <a href="{{ url_for('admin_login') }}">Админ</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

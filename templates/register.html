@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Регистрация</h1>
+    <p>Создайте аккаунт на сайте Kar Tattoo. Баллы будут накапливаться независимо от Telegram.</p>
+
+    <form class="form-card" method="post" action="/register">
+      <label for="username">Имя пользователя</label>
+      <input id="username" name="username" type="text" placeholder="ivan" required>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="ivan@example.com" required>
+
+      <label for="password">Пароль</label>
+      <input id="password" name="password" type="password" placeholder="••••••••" required>
+
+      <label for="password_confirm">Повторите пароль</label>
+      <input id="password_confirm" name="password_confirm" type="password" placeholder="••••••••" required>
+
+      <button class="button" type="submit">Зарегистрироваться</button>
+    </form>
+  </section>
+{% endblock %}

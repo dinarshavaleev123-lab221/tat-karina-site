@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Панель администратора</h1>
+    <p>Управляйте сайтом и пользователями из одного интерфейса.</p>
+
+    <div class="button-row">
+      <a class="button" href="/admin/portfolio">🖼️ Управление портфолио</a>
+      <a class="button" href="/admin/promotions">Управление акциями</a>
+      <a class="button" href="/admin/settings">Редактирование сайта</a>
+      <a class="button" href="/admin/users">Пользователи сайта</a>
+      <a class="button button-secondary" href="{{ url_for('logout') }}">Выйти</a>
+    </div>
+
+    <section class="content-card admin-summary">
+      <h2>Обзор</h2>
+      <p>Зарегистрировано пользователей: {{ users|length }}</p>
+      <p>Акций в базе: {{ promotions|length }}</p>
+    </section>
+  </section>
+{% endblock %}
+

@@ -1,0 +1,18 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Вход</h1>
+    <p>Войдите в свой аккаунт на сайте Kar Tattoo.</p>
+
+    <form class="form-card" method="post" action="/login">
+      <label for="identifier">Имя пользователя или email</label>
+      <input id="identifier" name="identifier" type="text" placeholder="ivan или ivan@example.com" required>
+
+      <label for="password">Пароль</label>
+      <input id="password" name="password" type="password" placeholder="••••••••" required>
+
+      <button class="button" type="submit">Войти</button>
+    </form>
+  </section>
+{% endblock %}

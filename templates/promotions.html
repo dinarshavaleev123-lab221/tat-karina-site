@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Акции</h1>
+    {% if promotions %}
+      <div class="promotions-grid">
+        {% for promo in promotions %}
+          <article class="promo-card">
+            <h2>{{ promo[1] }}</h2>
+            <p>{{ promo[2] }}</p>
+            {% if promo[3] and is_image_url(promo[3]) %}
+              <img src="{{ promo[3] }}" alt="{{ promo[1] }}">
+            {% elif promo[3] %}
+              <div class="promo-placeholder">Фото доступно через Telegram</div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Здесь будут появляться актуальные акции. Добавляйте их через админ-панель бота.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>Админ-панель</h1>
+    <p>Введите пароль администратора для управления сайтом.</p>
+
+    <form class="form-card" method="post" action="/admin/login">
+      <label for="password">Пароль администратора</label>
+      <input id="password" name="password" type="password" placeholder="••••••••" required>
+      <button class="button" type="submit">Войти</button>
+    </form>
+  </section>
+{% endblock %}
