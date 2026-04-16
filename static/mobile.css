@@ -1,0 +1,264 @@
+/* Оптимизация для сенсорных устройств */
+@media (max-width: 768px) {
+  /* Увеличиваем размер кнопок для сенсорных экранов */
+  button,
+  .button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Удобные размеры для ссылок */
+  a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Оптимизация input элементов */
+  input,
+  textarea,
+  select {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  textarea {
+    min-height: 100px;
+  }
+
+  /* Отключаем зум при фокусе на input (iOS) */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  /* Улучшаем видимость фокуса */
+  input:focus,
+  textarea:focus,
+  select:focus,
+  button:focus,
+  a:focus {
+    outline: 2px solid #00d4ff;
+    outline-offset: 2px;
+  }
+
+  /* Оптимизируем отступы */
+  .page-content {
+    padding: 20px 0;
+  }
+
+  .content-card {
+    padding: 20px;
+  }
+
+  /* Горизонтальный скролл для таблиц на мобильных */
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 1rem;
+  }
+
+  td {
+    flex: 1 1 100%;
+    min-width: 150px;
+    padding: 8px;
+  }
+
+  /* Правильная работа flex-элементов */
+  .form-card {
+    width: 100%;
+  }
+
+  /* Оптимизация производительности */
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Уменьшение эффектов на мобильных */
+  .site-header {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+@media (max-width: 480px) {
+  /* Очень маленькие экраны */
+  body {
+    font-size: 14px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+  }
+
+  /* Минимальные отступы */
+  .container {
+    width: calc(100% - 16px);
+  }
+
+  button,
+  .button {
+    min-height: 48px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+    padding: 12px;
+    width: 100%;
+  }
+
+  /* Удобные размеры для управления */
+  .button-row {
+    gap: 8px;
+  }
+
+  .button-row .button {
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+
+  /* Оптимизируем список */
+  ul,
+  ol {
+    padding-left: 20px;
+  }
+
+  li {
+    margin-bottom: 8px;
+  }
+}
+
+/* Поддержка для сетчатых экранов с высокой плотностью пикселей */
+@media (min-resolution: 2dppx) {
+  button,
+  .button,
+  input,
+  textarea,
+  select {
+    border-width: 1px;
+  }
+}
+
+/* Убираем наведение на сенсорных устройствах */
+@media (hover: none) and (pointer: coarse) {
+  button:hover,
+  .button:hover,
+  a:hover {
+    /* Убираем hover эффекты на сенсорных устройствах */
+    transform: none;
+  }
+
+  button:active,
+  .button:active,
+  a:active {
+    opacity: 0.8;
+  }
+}
+
+/* Оптимизируем images для мобильных */
+@media (max-width: 768px) {
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  picture {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* Улучшенный опыт на iPad и планшетах */
+@media (min-width: 481px) and (max-width: 1024px) {
+  .container {
+    width: min(800px, calc(100% - 40px));
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Поддержка режима сниженных движений (для пользователей с чувствительностью) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Оптимизация для экономии батареи на мобильных */
+@media (max-width: 768px) {
+  /* Уменьшаем refresh rate анимаций */
+  @supports (backdrop-filter: blur(0)) {
+    .site-header {
+      backdrop-filter: blur(6px);
+    }
+  }
+
+  /* Отключаем тени на мобильных для экономии */
+  .catalog-card:hover,
+  .info-card,
+  .profile-card {
+    box-shadow: none !important;
+  }
+
+  /* Оптимизация для слабого интернета */
+  img {
+    image-rendering: -webkit-optimize-contrast;
+  }
+
+  /* Ленивая загрузка если поддерживается */
+  img {
+    loading: lazy;
+  }
+}
+
+/* Оптимизация для очень медленных сетей */
+@media (max-width: 480px) {
+  /* Еще больше уменьшаем blur для экономии */
+  .site-header {
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+  }
+
+  /* Убираем лишние эффекты */
+  .slide-title {
+    backdrop-filter: blur(4px) !important;
+  }
+
+  /* Оптимизация для сенсорной навигации */
+  touch-action: manipulation;
+}

@@ -1,0 +1,574 @@
+{% extends 'layout.html' %}
+
+{% block content %}  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="lightbox-modal">
+    <div class="lightbox-container">
+      <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+      <button class="lightbox-prev" onclick="prevLightboxImage()">❮</button>
+      <button class="lightbox-next" onclick="nextLightboxImage()">❯</button>
+      <div class="lightbox-content">
+        <img id="lightbox-image" src="" alt="Полный размер">
+        <div id="lightbox-info" class="lightbox-info"></div>
+      </div>
+    </div>
+  </div>
+  <section class="content-card">
+    <h1>� Моё портфолио</h1>
+    <p>Посмотрите мои эскизы и закажите интересующий вас дизайн.</p>
+
+    {% if catalog_data %}
+      <div class="catalog-tabs">
+        {% for category_name, items in catalog_data.items() %}
+          <div class="catalog-category">
+            <button class="category-toggle collapsed" onclick="toggleCategory(this)">
+              <span class="toggle-icon">▼</span>
+              <h2>{{ category_name }}</h2>
+            </button>
+            
+            <div class="category-content collapsed">
+              {% if items %}
+                <div class="catalog-grid">
+                  {% for item in items %}
+                    <article class="catalog-card" onclick="openLightbox(event, {{ loop.index0 }}, '{{ category_name }}')">
+                      {% if item[2] and is_image_url(item[2]) %}
+                        <img src="{{ item[2] }}" alt="{{ item[3] or 'Эскиз' }}" class="catalog-image">
+                      {% endif %}
+                      <div class="catalog-info">
+                        {% if item[3] %}
+                          <h3>{{ item[3] }}</h3>
+                        {% endif %}
+                        {% if item[4] %}
+                          <p class="catalog-description">{{ item[4] }}</p>
+                        {% endif %}
+                        {% if item[5] %}
+                          <p class="catalog-price">💰 {{ item[5] }}</p>
+                        {% endif %}
+                      </div>
+                    </article>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="empty-message">В этой категории пока нет эскизов.</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Каталог пока пуст. Загрузите эскизы в админке.</p>
+    {% endif %}
+  </section>
+
+  <style>
+    .catalog-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      margin-top: 2rem;
+    }
+
+    .catalog-category {
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .catalog-category h2 {
+      font-size: 1.5rem;
+      color: #00d4ff;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .catalog-card {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      will-change: border-color, box-shadow;
+    }
+
+    .catalog-card:hover {
+      border-color: #00d4ff;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+    }
+
+    .catalog-image {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .catalog-info {
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.5);
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .catalog-card h3 {
+      font-size: 1rem;
+      color: #fff;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .catalog-description {
+      font-size: 0.85rem;
+      color: #ccc;
+      margin: 0.5rem 0;
+      flex-grow: 1;
+    }
+
+    .catalog-price {
+      font-size: 1rem;
+      color: #00d4ff;
+      font-weight: bold;
+      margin: 0.5rem 0 0 0;
+    }
+
+    .empty-message {
+      color: #aaa;
+      font-style: italic;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .catalog-image {
+        height: 250px;
+      }
+
+      .catalog-category {
+        padding: 1rem;
+      }
+
+      .category-toggle h2 {
+        font-size: 1.2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .catalog-tabs {
+        gap: 1.5rem;
+      }
+
+      .catalog-category {
+        padding: 0.75rem;
+      }
+
+      .catalog-image {
+        height: 200px;
+      }
+
+      .catalog-info {
+        padding: 0.75rem;
+      }
+
+      .catalog-card h3 {
+        font-size: 0.9rem;
+      }
+
+      .catalog-description {
+        font-size: 0.8rem;
+      }
+
+      .catalog-price {
+        font-size: 0.9rem;
+      }
+
+      .category-toggle h2 {
+        font-size: 1rem;
+      }
+
+      .toggle-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 0.65rem;
+      }
+    }
+
+    .category-toggle {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 1.5rem;
+      color: inherit;
+      font-size: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .category-toggle:hover {
+      opacity: 0.8;
+    }
+
+    .toggle-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: rgba(0, 212, 255, 0.2);
+      border: 1px solid #00d4ff;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #00d4ff;
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .category-toggle.collapsed .toggle-icon {
+      transform: rotate(-90deg);
+      transition: transform 0.2s ease;
+    }
+
+    .category-toggle h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #00d4ff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .category-content {
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+      max-height: 10000px;
+    }
+
+    .category-content.collapsed {
+      max-height: 0;
+      overflow: hidden;
+    }
+
+    /* Lightbox Styles */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .lightbox-container {
+      position: relative;
+      width: 90%;
+      height: 90vh;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    #lightbox-image {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+      animation: zoomIn 0.3s ease;
+    }
+
+    @keyframes zoomIn {
+      from {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .lightbox-info {
+      color: #fff;
+      margin-top: 15px;
+      text-align: center;
+      font-size: 0.95rem;
+      max-width: 100%;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 212, 255, 0.8);
+      color: white;
+      border: none;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-close:hover {
+      background: #00d4ff;
+      transform: scale(1.1);
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 212, 255, 0.8);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-prev:hover,
+    .lightbox-next:hover {
+      background: #00d4ff;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .lightbox-prev {
+      left: 10px;
+    }
+
+    .lightbox-next {
+      right: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .lightbox-container {
+        width: 95%;
+        height: 85vh;
+      }
+
+      #lightbox-image {
+        max-height: 60vh;
+      }
+
+      .lightbox-prev,
+      .lightbox-next {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+
+      .lightbox-close {
+        width: 40px;
+        height: 40px;
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .lightbox-container {
+        width: 98%;
+        height: 80vh;
+      }
+
+      #lightbox-image {
+        max-height: 50vh;
+      }
+
+      .lightbox-prev,
+      .lightbox-next {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+      }
+
+      .lightbox-prev {
+        left: 5px;
+      }
+
+      .lightbox-next {
+        right: 5px;
+      }
+
+      .lightbox-close {
+        width: 36px;
+        height: 36px;
+        font-size: 1.2rem;
+        top: 10px;
+        right: 10px;
+      }
+
+      .lightbox-info {
+        font-size: 0.85rem;
+        margin-top: 10px;
+      }
+    }
+  </style>
+
+  <script>
+    // Оптимизированный лайтбокс
+    let allImages = [];
+    let currentImageIndex = 0;
+    let catalogDataCache = null;
+
+    function initLightboxData() {
+      if (catalogDataCache) return catalogDataCache;
+      
+      const catalogData = {};
+      document.querySelectorAll('.catalog-card').forEach((card) => {
+        const img = card.querySelector('.catalog-image');
+        const title = card.querySelector('h3');
+        const description = card.querySelector('.catalog-description');
+        const price = card.querySelector('.catalog-price');
+        
+        if (img && img.src) {
+          const category = card.closest('.catalog-category').querySelector('h2').textContent.trim();
+          
+          if (!catalogData[category]) {
+            catalogData[category] = [];
+          }
+          
+          catalogData[category].push({
+            src: img.src,
+            title: title ? title.textContent : '',
+            description: description ? description.textContent : '',
+            price: price ? price.textContent : ''
+          });
+        }
+      });
+      
+      catalogDataCache = catalogData;
+      return catalogData;
+    }
+
+    function openLightbox(event, index, category) {
+      event.stopPropagation();
+      
+      const catalogData = initLightboxData();
+      allImages = catalogData[category] || [];
+      
+      if (allImages.length === 0) return;
+      
+      currentImageIndex = index;
+      displayLightboxImage();
+      
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('open');
+      document.body.style.overflow = 'auto';
+    }
+
+    function displayLightboxImage() {
+      if (allImages.length === 0) return;
+      
+      const image = allImages[currentImageIndex];
+      const imgElement = document.getElementById('lightbox-image');
+      const infoElement = document.getElementById('lightbox-info');
+      
+      imgElement.src = image.src;
+      
+      let info = '';
+      if (image.title) info += `<strong>${image.title}</strong><br>`;
+      if (image.description) info += `${image.description}<br>`;
+      if (image.price) info += `${image.price}`;
+      
+      info += `<br><span style="font-size: 0.85rem; color: #aaa;">${currentImageIndex + 1} / ${allImages.length}</span>`;
+      
+      infoElement.innerHTML = info;
+    }
+
+    function nextLightboxImage() {
+      currentImageIndex = (currentImageIndex + 1) % allImages.length;
+      displayLightboxImage();
+    }
+
+    function prevLightboxImage() {
+      currentImageIndex = (currentImageIndex - 1 + allImages.length) % allImages.length;
+      displayLightboxImage();
+    }
+
+    // Оптимизированная клавиатурная навигация
+    let keyboardListener = (e) => {
+      const modal = document.getElementById('lightbox-modal');
+      if (!modal.classList.contains('open')) return;
+      
+      if (e.key === 'ArrowRight') nextLightboxImage();
+      if (e.key === 'ArrowLeft') prevLightboxImage();
+      if (e.key === 'Escape') closeLightbox();
+    };
+    
+    document.addEventListener('keydown', keyboardListener);
+
+    // Закрытие при клике на фон
+    document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox-modal') {
+        closeLightbox();
+      }
+    });
+
+    function toggleCategory(button) {
+      const content = button.nextElementSibling;
+      button.classList.toggle('collapsed');
+      content.classList.toggle('collapsed');
+    }
+  </script>
+{% endblock %}

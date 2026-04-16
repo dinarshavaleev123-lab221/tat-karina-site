@@ -75,7 +75,41 @@ async def init_db() -> None:
             )
             '''
         )
-        # Инициализируем категории, если их нет
+        await db.execute(
+            '''
+            CREATE TABLE IF NOT EXISTS sketch_categories (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT UNIQUE NOT NULL,
+                display_order INTEGER DEFAULT 0
+            )
+            '''
+        )
+        await db.execute(
+            '''
+            CREATE TABLE IF NOT EXISTS sketch_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category_id INTEGER NOT NULL,
+                image_url TEXT NOT NULL,
+                title TEXT DEFAULT '',
+                description TEXT DEFAULT '',
+                price TEXT DEFAULT '',
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (category_id) REFERENCES sketch_categories(id) ON DELETE CASCADE
+            )
+            '''
+        )
+        await db.execute(
+            '''
+            CREATE TABLE IF NOT EXISTS gallery_slides (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                image_url TEXT NOT NULL,
+                title TEXT DEFAULT '',
+                display_order INTEGER DEFAULT 0,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+            '''
+        )
+        # Инициализируем категории портфолио, если их нет
         cursor = await db.execute('SELECT COUNT(*) FROM portfolio_categories')
         count = await cursor.fetchone()
         if count[0] == 0:
@@ -91,6 +125,30 @@ async def init_db() -> None:
                     'INSERT INTO portfolio_categories (name, display_order) VALUES (?, ?)',
                     (name, order)
                 )
+        
+        # Инициализируем категории эскизов, если их нет
+        cursor = await db.execute('SELECT COUNT(*) FROM sketch_categories')
+        count = await cursor.fetchone()
+        if count[0] == 0:
+            sketch_categories = [
+                ('Руки', 1),
+                ('Ноги', 2),
+                ('Спина', 3),
+                ('Грудь', 4),
+                ('Шея', 5),
+                ('Талия', 6),
+            ]
+            for name, order in sketch_categories:
+                await db.execute(
+                    'INSERT INTO sketch_categories (name, display_order) VALUES (?, ?)',
+                    (name, order)
+                )
+        
+        # Обновляем категорию "Маленькие" на "Талия" если она существует
+        await db.execute(
+            'UPDATE sketch_categories SET name = ? WHERE name = ?',
+            ('Талия', 'Маленькие')
+        )
         await db.commit()
 
 async def add_user(user_id: int, username: str | None = None) -> None:
@@ -333,4 +391,165 @@ async def delete_portfolio_item(item_id: int) -> None:
     """Удаляет элемент портфолио."""
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute('DELETE FROM portfolio_items WHERE id = ?', (item_id,))
+        await db.commit()
+
+
+# ==================== Каталог эскизов ====================
+
+async def get_sketch_categories() -> List[Tuple[int, str, int]]:
+    """Возвращает все категории эскизов."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            'SELECT id, name, display_order FROM sketch_categories ORDER BY display_order'
+        )
+        rows = await cursor.fetchall()
+        return [(int(row[0]), row[1], int(row[2])) for row in rows]
+
+
+async def get_sketch_items_by_category(category_id: int) -> List[Tuple[int, int, str, str, str, str, str]]:
+    """Возвращает все эскизы для категории."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            'SELECT id, category_id, image_url, title, description, price, created_at FROM sketch_items WHERE category_id = ? ORDER BY created_at DESC',
+            (category_id,)
+        )
+        rows = await cursor.fetchall()
+        return [(int(row[0]), int(row[1]), row[2], row[3], row[4], row[5], row[6]) for row in rows]
+
+
+async def get_all_sketch_items() -> List[Tuple[int, int, str, str, str, str, str]]:
+    """Возвращает все эскизы."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            'SELECT id, category_id, image_url, title, description, price, created_at FROM sketch_items ORDER BY category_id, created_at DESC'
+        )
+        rows = await cursor.fetchall()
+        return [(int(row[0]), int(row[1]), row[2], row[3], row[4], row[5], row[6]) for row in rows]
+
+
+async def add_sketch_item(category_id: int, image_url: str, title: str = '', description: str = '', price: str = '') -> int:
+    """Добавляет новый эскиз и возвращает его ID."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            'INSERT INTO sketch_items (category_id, image_url, title, description, price) VALUES (?, ?, ?, ?, ?)',
+            (category_id, image_url.strip(), title.strip(), description.strip(), price.strip())
+        )
+        await db.commit()
+        return cursor.lastrowid
+
+
+async def update_sketch_item(item_id: int, title: str = '', description: str = '', price: str = '', image_url: str | None = None) -> None:
+    """Обновляет эскиз."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        if image_url is None:
+            await db.execute(
+                'UPDATE sketch_items SET title = ?, description = ?, price = ? WHERE id = ?',
+                (title.strip(), description.strip(), price.strip(), item_id)
+            )
+        else:
+            await db.execute(
+                'UPDATE sketch_items SET title = ?, description = ?, price = ?, image_url = ? WHERE id = ?',
+                (title.strip(), description.strip(), price.strip(), image_url.strip(), item_id)
+            )
+        await db.commit()
+
+
+async def delete_sketch_item(item_id: int) -> None:
+    """Удаляет эскиз."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute('DELETE FROM sketch_items WHERE id = ?', (item_id,))
+        await db.commit()
+
+
+# ==================== Слайдер (Gallery) ====================
+
+async def get_gallery_slides() -> List[Tuple[int, str, str, int, str]]:
+    """Возвращает все слайды галереи."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            'SELECT id, image_url, title, display_order, created_at FROM gallery_slides ORDER BY display_order, id'
+        )
+        rows = await cursor.fetchall()
+        return [(int(row[0]), row[1], row[2], int(row[3]), row[4]) for row in rows]
+
+
+async def add_gallery_slide(image_url: str, title: str = '', display_order: int = 0) -> int:
+    """Добавляет новый слайд в галерею и возвращает его ID."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            'INSERT INTO gallery_slides (image_url, title, display_order) VALUES (?, ?, ?)',
+            (image_url.strip(), title.strip(), display_order)
+        )
+        await db.commit()
+        return cursor.lastrowid
+
+
+async def update_gallery_slide(slide_id: int, title: str = '', image_url: str | None = None, display_order: int | None = None) -> None:
+    """Обновляет слайд галереи."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        if image_url is None and display_order is None:
+            await db.execute(
+                'UPDATE gallery_slides SET title = ? WHERE id = ?',
+                (title.strip(), slide_id)
+            )
+        elif display_order is None:
+            await db.execute(
+                'UPDATE gallery_slides SET title = ?, image_url = ? WHERE id = ?',
+                (title.strip(), image_url.strip(), slide_id)
+            )
+        elif image_url is None:
+            await db.execute(
+                'UPDATE gallery_slides SET title = ?, display_order = ? WHERE id = ?',
+                (title.strip(), display_order, slide_id)
+            )
+        else:
+            await db.execute(
+                'UPDATE gallery_slides SET title = ?, image_url = ?, display_order = ? WHERE id = ?',
+                (title.strip(), image_url.strip(), display_order, slide_id)
+            )
+        await db.commit()
+
+
+async def delete_gallery_slide(slide_id: int) -> None:
+    """Удаляет слайд из галереи."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute('DELETE FROM gallery_slides WHERE id = ?', (slide_id,))
+        await db.commit()
+
+
+async def reorder_gallery_slides(slide_id: int, direction: str) -> None:
+    """Меняет порядок слайда (вверх или вниз)."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        # Получаем текущий порядок слайда
+        cursor = await db.execute('SELECT display_order FROM gallery_slides WHERE id = ?', (slide_id,))
+        row = await cursor.fetchone()
+        if not row:
+            return
+        
+        current_order = row[0]
+        
+        if direction == 'up':
+            # Найдём слайд с меньшим порядком и поменяем местами
+            cursor = await db.execute(
+                'SELECT id, display_order FROM gallery_slides WHERE display_order < ? ORDER BY display_order DESC LIMIT 1',
+                (current_order,)
+            )
+            other = await cursor.fetchone()
+            if other:
+                other_id, other_order = other
+                await db.execute('UPDATE gallery_slides SET display_order = ? WHERE id = ?', (other_order, slide_id))
+                await db.execute('UPDATE gallery_slides SET display_order = ? WHERE id = ?', (current_order, other_id))
+        
+        elif direction == 'down':
+            # Найдём слайд с большим порядком и поменяем местами
+            cursor = await db.execute(
+                'SELECT id, display_order FROM gallery_slides WHERE display_order > ? ORDER BY display_order ASC LIMIT 1',
+                (current_order,)
+            )
+            other = await cursor.fetchone()
+            if other:
+                other_id, other_order = other
+                await db.execute('UPDATE gallery_slides SET display_order = ? WHERE id = ?', (other_order, slide_id))
+                await db.execute('UPDATE gallery_slides SET display_order = ? WHERE id = ?', (current_order, other_id))
+        
         await db.commit()

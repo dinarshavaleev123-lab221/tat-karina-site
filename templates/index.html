@@ -1,13 +1,320 @@
 {% extends 'layout.html' %}
 
 {% block content %}
+  <!-- Галерея Слайдер -->
+  {% if gallery_slides %}
+    <section class="gallery-slider">
+      <div class="slider-container">
+        <div class="slider-wrapper">
+          {% for slide in gallery_slides %}
+            <div class="slide" data-slide-index="{{ loop.index0 }}">
+              <div class="slide-image">
+                <img src="{{ slide[1] }}" alt="{{ slide[2] or 'Слайд' }}">
+              </div>
+              {% if slide[2] %}
+                <div class="slide-title">{{ slide[2] }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        
+        <!-- Навигация -->
+        <button class="slider-button slider-prev" onclick="prevSlide()">❮</button>
+        <button class="slider-button slider-next" onclick="nextSlide()">❯</button>
+        
+        <!-- Точки навигации -->
+        <div class="slider-dots">
+          {% for slide in gallery_slides %}
+            <button class="dot {% if loop.first %}active{% endif %}" onclick="goToSlide({{ loop.index0 }})"></button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <style>
+        .gallery-slider {
+          width: 100%;
+          background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+          margin: 2rem 0;
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 10px 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .slider-container {
+          position: relative;
+          width: 100%;
+          max-height: 600px;
+          overflow: hidden;
+          background: #000;
+        }
+
+        .slider-wrapper {
+          display: flex;
+          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          width: 100%;
+          height: 100%;
+          will-change: transform;
+        }
+
+        .slide {
+          min-width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          height: 500px;
+          background: #0a0e27;
+        }
+
+        .slide-image {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          position: relative;
+        }
+
+        .slide-image img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          animation: slideZoom 0.4s ease-out;
+          will-change: transform;
+        }
+
+        @keyframes slideZoom {
+          from {
+            transform: scale(1.05);
+            opacity: 0;
+          }
+          to {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+
+        .slide-title {
+          position: absolute;
+          bottom: 20px;
+          left: 20px;
+          background: rgba(0, 0, 0, 0.7);
+          color: #00d4ff;
+          padding: 10px 20px;
+          border-radius: 4px;
+          font-size: 1.2rem;
+          font-weight: bold;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+
+        .slider-button {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background: rgba(0, 212, 255, 0.8);
+          color: white;
+          border: none;
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          font-size: 1.5rem;
+          cursor: pointer;
+          z-index: 10;
+          transition: background 0.2s ease, box-shadow 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          will-change: background, box-shadow;
+        }
+
+        .slider-button:hover {
+          background: #00d4ff;
+          box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+        }
+
+        .slider-prev {
+          left: 20px;
+        }
+
+        .slider-next {
+          right: 20px;
+        }
+
+        .slider-dots {
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 10px;
+          z-index: 10;
+        }
+
+        .dot {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          border: 2px solid rgba(0, 212, 255, 0.5);
+          background: transparent;
+          cursor: pointer;
+          transition: background 0.2s ease, box-shadow 0.2s ease;
+          will-change: background, box-shadow;
+        }
+
+        .dot.active {
+          background: #00d4ff;
+          box-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+        }
+
+        .dot:hover {
+          border-color: #00d4ff;
+        }
+
+        @media (max-width: 768px) {
+          .slide {
+            height: 300px;
+          }
+
+          .slider-button {
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+          }
+
+          .slider-prev {
+            left: 10px;
+          }
+
+          .slider-next {
+            right: 10px;
+          }
+
+          .slide-title {
+            bottom: 15px;
+            left: 15px;
+            font-size: 1rem;
+            padding: 8px 15px;
+          }
+
+          .slider-dots {
+            gap: 6px;
+          }
+
+          .dot {
+            width: 4px;
+            height: 4px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .slide {
+            height: 200px;
+          }
+
+          .slider-button {
+            width: 36px;
+            height: 36px;
+            font-size: 1rem;
+          }
+
+          .slider-prev {
+            left: 8px;
+          }
+
+          .slider-next {
+            right: 8px;
+          }
+
+          .slide-title {
+            bottom: 10px;
+            left: 10px;
+            font-size: 0.9rem;
+            padding: 6px 12px;
+          }
+
+          .slider-dots {
+            bottom: 10px;
+            gap: 2px;
+          }
+
+          .dot {
+            width: 3px;
+            height: 3px;
+          }
+        }
+      </style>
+
+      <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let autoSlideTimer;
+
+        function updateSliderPosition() {
+          const wrapper = document.querySelector('.slider-wrapper');
+          wrapper.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+          
+          // Обновляем активную точку
+          document.querySelectorAll('.dot').forEach((dot, index) => {
+            dot.classList.toggle('active', index === currentSlideIndex);
+          });
+        }
+
+        function nextSlide() {
+          currentSlideIndex = (currentSlideIndex + 1) % totalSlides;
+          updateSliderPosition();
+          resetAutoSlide();
+        }
+
+        function prevSlide() {
+          currentSlideIndex = (currentSlideIndex - 1 + totalSlides) % totalSlides;
+          updateSliderPosition();
+          resetAutoSlide();
+        }
+
+        function goToSlide(index) {
+          currentSlideIndex = index;
+          updateSliderPosition();
+          resetAutoSlide();
+        }
+
+        function startAutoSlide() {
+          autoSlideTimer = setInterval(() => {
+            nextSlide();
+          }, 5000);
+        }
+
+        function resetAutoSlide() {
+          clearInterval(autoSlideTimer);
+          startAutoSlide();
+        }
+
+        // Инициализация
+        updateSliderPosition();
+        startAutoSlide();
+
+        // Остановка автопрокрутки при взаимодействии
+        document.querySelector('.slider-container').addEventListener('mouseenter', () => {
+          clearInterval(autoSlideTimer);
+        });
+
+        document.querySelector('.slider-container').addEventListener('mouseleave', () => {
+          startAutoSlide();
+        });
+      </script>
+    </section>
+  {% endif %}
+
   <section class="hero-section">
     <div class="hero-content">
       <span class="eyebrow">{{ hero_eyebrow }}</span>
       <h1>{{ hero_title }}</h1>
       <p>{{ hero_subtitle }}</p>
       <div class="hero-actions">
-        <a class="button button-primary" href="/promotions">{{ hero_primary_label }}</a>
+        <a class="button button-primary" href="/catalog">{{ hero_primary_label }}</a>
         <a class="button button-secondary" href="/register">{{ hero_secondary_label }}</a>
       </div>
     </div>
@@ -28,16 +335,16 @@
     </div>
     <div class="info-grid">
       <article class="info-card">
-        <h3>Тёмный стиль</h3>
+        <h3>💎 Портфолио работ</h3>
         <p>{{ about_description }}</p>
       </article>
       <article class="info-card">
-        <h3>Удобная навигация</h3>
-        <p>Быстрый доступ к акциям, профилю, проверке баллов и контактам.</p>
+        <h3>🎁 Система баллов</h3>
+        <p>Собирай баллы за каждый визит и получай скидки на следующие работы.</p>
       </article>
       <article class="info-card">
-        <h3>Админка на русском</h3>
-        <p>Управление контентом и пользователями прямо из браузера.</p>
+        <h3>👤 Персональный кабинет</h3>
+        <p>Управляй своим профилем, отслеживай работы и общайся с мастером.</p>
       </article>
     </div>
   </section>
@@ -65,15 +372,14 @@
       <a class="button button-ghost" href="/promotions">Все акции</a>
     {% else %}
       <div class="promo-empty">
-        <p>Здесь появятся ваши текущие акции сразу после добавления через админку.</p>
-        <a class="button button-primary" href="/admin/login">Войти в админку</a>
+        <p>Пока акций нет. Скоро появятся интересные предложения!</p>
       </div>
     {% endif %}
   </section>
 
   <section class="stats-section">
     <div class="stat-card">
-      <span class="stat-value">15</span>
+      <span class="stat-value">{{ promotions|length }}</span>
       <span class="stat-label">Активных акций</span>
     </div>
     <div class="stat-card">

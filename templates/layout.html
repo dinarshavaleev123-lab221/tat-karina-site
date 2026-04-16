@@ -3,19 +3,33 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>{{ site_brand }}</title>
+    <meta name="description" content="Профессиональные татуировки Kar Tattoo">
+    <meta name="theme-color" content="#050507">
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/mobile.css">
+    <style>
+      /* Оптимизация производительности */
+      * {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+    </style>
   </head>
   <body>
     <div class="page-shell">
       <header class="site-header">
         <div class="container header-inner">
           <a class="brand" href="/">{{ site_brand }}</a>
-          <nav class="site-nav">
+          <button class="menu-toggle" onclick="toggleMobileMenu()">☰</button>
+          <nav class="site-nav" id="mobile-menu">
             <a href="/">Главная</a>
-            <a href="/portfolio">💎 Моё портфолио</a>
+            <a href="/about">👤 О мне</a>
+            <a href="/catalog">💎 Моё портфолио</a>
+            <a href="/model-sketches">✨ Модельные эскизы</a>
+            <a href="/aftercare">📋 Памятка о заживлении</a>
             <a href="/promotions">Акции</a>
-            <a href="/tattoo-styles">Виды тату</a>
             <a href="/points">Мои баллы</a>
             <a href="/contact">Контакты</a>
             {% if session.site_user_id %}
@@ -61,5 +75,61 @@
         </div>
       </footer>
     </div>
+
+    <script>
+      // Оптимизированное управление мобильным меню
+      (function() {
+        const menuToggle = document.querySelector('.menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if (!menuToggle || !mobileMenu) return;
+        
+        function toggleMenu() {
+          mobileMenu.classList.toggle('open');
+        }
+        
+        // Закрытие меню на мобильных
+        function closeMenu() {
+          mobileMenu.classList.remove('open');
+        }
+        
+        menuToggle.addEventListener('click', toggleMenu);
+        
+        // Закрываем меню при клике на ссылку (делегирование)
+        mobileMenu.addEventListener('click', (e) => {
+          if (e.target.tagName === 'A') {
+            closeMenu();
+          }
+        });
+        
+        // Закрываем меню при изменении ориентации
+        window.addEventListener('orientationchange', closeMenu, false);
+      })();
+      
+      // Оптимизация для производительности
+      document.addEventListener('DOMContentLoaded', function() {
+        // Используем Intersection Observer для lazy loading (если нужно)
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+              if (entry.isIntersecting) {
+                const img = entry.target;
+                if (img.dataset.src) {
+                  img.src = img.dataset.src;
+                  img.removeAttribute('data-src');
+                  observer.unobserve(img);
+                }
+              }
+            });
+          }, {
+            rootMargin: '50px'
+          });
+          
+          document.querySelectorAll('img[data-src]').forEach(img => {
+            observer.observe(img);
+          });
+        }
+      });
+    </script>
   </body>
 </html>

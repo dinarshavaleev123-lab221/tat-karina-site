@@ -1,0 +1,73 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <section class="content-card">
+    <h1>📋 Памятка о заживлении татуировки</h1>
+    <p>Важная информация по уходу за вашей новой татуировкой.</p>
+
+    <div class="aftercare-content">
+      {{ aftercare_text | safe }}
+    </div>
+  </section>
+
+  <style>
+    .aftercare-content {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 2rem;
+      margin-top: 2rem;
+      line-height: 1.8;
+    }
+
+    .aftercare-content h2 {
+      color: #00d4ff;
+      font-size: 1.5rem;
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+      padding-bottom: 0.5rem;
+    }
+
+    .aftercare-content h3 {
+      color: #00d4ff;
+      font-size: 1.2rem;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .aftercare-content ul {
+      margin: 1rem 0;
+      padding-left: 2rem;
+    }
+
+    .aftercare-content li {
+      margin: 0.5rem 0;
+      color: #ddd;
+    }
+
+    .aftercare-content p {
+      margin: 1rem 0;
+      color: #ddd;
+    }
+
+    .aftercare-content strong {
+      color: #ff6b6b;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .aftercare-content {
+        padding: 1.5rem;
+      }
+
+      .aftercare-content h2 {
+        font-size: 1.2rem;
+      }
+
+      .aftercare-content h3 {
+        font-size: 1rem;
+      }
+    }
+  </style>
+{% endblock %}
